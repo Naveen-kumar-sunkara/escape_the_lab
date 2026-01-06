@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape the Lab - Advanced</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0e1f;
+            color: #00d9ff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            /* Prevent text selection */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #00d9ff;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-100px) translateX(50px); }
+            50% { transform: translateY(-200px) translateX(-30px); }
+            75% { transform: translateY(-100px) translateX(70px); }
+        }
+
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(90deg, rgba(0, 217, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(rgba(0, 217, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 0;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            animation: fadeIn 0.5s;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-screen {
+            text-align: center;
+            background: rgba(10, 14, 31, 0.9);
+            border: 2px solid #00d9ff;
+            border-radius: 20px;
+            padding: 60px 40px;
+            box-shadow: 0 0 30px rgba(0, 217, 255, 0.15);
+        }
+
+        h1 {
+            font-size: 4em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px #00d9ff;
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            92% { transform: translate(-2px, 2px); }
+            94% { transform: translate(2px, -2px); }
+            96% { transform: translate(-2px, -2px); }
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #66e3ff;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .enter-btn {
+            background: linear-gradient(45deg, #00d9ff, #0099cc);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5em;
+            color: #0a0e1f;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.4);
+            margin: 10px;
+            display: inline-block;
+        }
+
+        .enter-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 25px rgba(0, 217, 255, 0.7);
+        }
+
+        .enter-btn.secondary {
+            background: transparent;
+            border: 2px solid #00d9ff;
+            color: #00d9ff;
+            padding: 13px 30px;
+            font-size: 1.2em;
+            box-shadow: none;
+        }
+        
+        .enter-btn.secondary:hover {
+            background: rgba(0, 217, 255, 0.1);
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.2);
+            transform: scale(1.02);
+        }
+        
+        .enter-btn.danger {
+            background: transparent;
+            border: 2px solid #ff0066;
+            color: #ff0066;
+            padding: 10px 20px;
+            font-size: 1em;
+            box-shadow: 0 0 5px rgba(255, 0, 102, 0.2);
+        }
+        
+        .enter-btn.danger:hover {
+            background: rgba(255, 0, 102, 0.1);
+            box-shadow: 0 0 15px rgba(255, 0, 102, 0.4);
+            transform: scale(1.02);
+        }
+
+        /* Refresh button style kept for internal consistency but class unused for refresh */
+        .enter-btn.refresh {
+            padding: 5px 15px; 
+            font-size: 0.7em; 
+            vertical-align: middle; 
+            margin-left: 15px;
+            border-radius: 20px;
+            box-shadow: none;
+        }
+        
+        .enter-btn.refresh:hover {
+            background: rgba(0, 217, 255, 0.2);
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.3);
+        }
+
+        .enter-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            background: rgba(100, 100, 100, 0.2);
+            color: #555;
+            border-color: #555;
+        }
+
+        .round-screen {
+            background: rgba(10, 14, 31, 0.95);
+            border: 2px solid #00d9ff;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 0 40px rgba(0, 217, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .round-title {
+            font-size: 2.5em;
+            color: #00d9ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-size: 1.2em;
+        }
+
+        .stat {
+            background: rgba(0, 217, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 1px solid #00d9ff;
+        }
+
+        .timer {
+            color: #ff0066;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 0, 102, 0.5);
+        }
+
+        .challenge {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #00d9ff;
+        }
+
+        .challenge-text {
+            font-size: 1.3em;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .code-block {
+            background: #1a1a2e;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #00d9ff;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            color: #a6accd;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        /* Syntax Highlighting */
+        .string { color: #f1fa8c; }
+        .number { color: #bd93f9; }
+
+        .input-section {
+            margin: 30px 0;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #00d9ff;
+            border-radius: 10px;
+            color: #00d9ff;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 15px;
+            transition: 0.3s;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.4);
+        }
+
+        .input-error {
+            border-color: #ff0066 !important;
+            box-shadow: 0 0 10px rgba(255, 0, 102, 0.4) !important;
+        }
+        
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: 2px solid #00d9ff;
+            background: rgba(0, 217, 255, 0.1);
+            color: #00d9ff;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #00d9ff;
+            color: #0a0e1f;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 217, 255, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            border-color: #555;
+            color: #555;
+            background: rgba(0,0,0,0.2);
+            box-shadow: none;
+        }
+
+        .hint-section {
+            margin-top: 20px;
+            background: rgba(255, 200, 0, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #ffc800;
+            display: none;
+        }
+
+        .hint-section.show {
+            display: block;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hint-text {
+            color: #ffc800;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 1.1em;
+            animation: slideDown 0.3s;
+            display: none;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .error {
+            background: rgba(255, 0, 102, 0.2);
+            border: 1px solid #ff0066;
+            color: #ff6699;
+        }
+
+        .success {
+            background: rgba(0, 217, 255, 0.2);
+            border: 1px solid #00d9ff;
+            color: #00d9ff;
+        }
+
+        .completion-screen {
+            text-align: center;
+        }
+
+        .completion-screen h2 {
+            font-size: 3em;
+            margin-bottom: 30px;
+            color: #00d9ff;
+            text-shadow: 0 0 20px #00d9ff;
+        }
+
+        .final-stats {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            font-size: 1.3em;
+            display: inline-block;
+            width: 100%;
+            text-align: left;
+        }
+
+        .final-stats div {
+            margin: 15px 0;
+            border-bottom: 1px solid rgba(0, 217, 255, 0.2);
+            padding-bottom: 10px;
+        }
+        
+        .final-stats div:last-child {
+            border-bottom: none;
+        }
+
+        /* Leaderboard Styles */
+        .leaderboard-table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #fff;
+            min-width: 600px;
+        }
+
+        .leaderboard-table th {
+            background: rgba(0, 217, 255, 0.2);
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid #00d9ff;
+            color: #00d9ff;
+            position: sticky;
+            top: 0;
+        }
+
+        .leaderboard-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(0, 217, 255, 0.1);
+        }
+
+        .leaderboard-table tr:hover {
+            background: rgba(0, 217, 255, 0.05);
+        }
+
+        .rank-1 { color: #ffd700; font-weight: bold; }
+        .rank-2 { color: #c0c0c0; font-weight: bold; }
+        .rank-3 { color: #cd7f32; font-weight: bold; }
+        
+        .rank-disqualified { color: #ff0066; font-weight: bold; text-decoration: line-through; }
+
+        /* Admin & Footer */
+        .admin-trigger {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            opacity: 0.3;
+            cursor: pointer;
+            font-size: 1.5em;
+            transition: 0.3s;
+        }
+        .admin-trigger:hover {
+            opacity: 1;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; 
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .time-up-text {
+            color: #ff0066;
+            font-size: 3em;
+            font-weight: bold;
+            text-shadow: 0 0 20px #ff0066;
+            margin-bottom: 20px;
+        }
+
+        /* Language Selector Styles */
+        .lang-selector-container {
+            text-align: center;
+            padding: 40px 0;
+        }
+        
+        .lang-btn {
+            background: rgba(0, 217, 255, 0.1);
+            border: 2px solid #00d9ff;
+            color: #00d9ff;
+            padding: 20px 40px;
+            font-size: 1.5em;
+            margin: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            transition: 0.3s;
+            min-width: 200px;
+        }
+        
+        .lang-btn:hover {
+            background: #00d9ff;
+            color: #0a0e1f;
+            transform: translateY(-3px); /* Clean lift instead of scale */
+            box-shadow: 0 5px 20px rgba(0, 217, 255, 0.4);
+        }
+
+        /* Registration Modes */
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .mode-btn {
+            background: transparent;
+            border: 1px solid #666;
+            color: #666;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .mode-btn.active {
+            border-color: #00d9ff;
+            color: #00d9ff;
+            background: rgba(0, 217, 255, 0.1);
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.2);
+        }
+
+        /* Escape Door Animation */
+        #escape-door {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2000;
+            display: none;
+            pointer-events: none;
+        }
+
+        .door-panel {
+            position: absolute;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            background: #0a0e1f;
+            border: 2px solid #00d9ff;
+            box-shadow: 0 0 50px rgba(0, 217, 255, 0.2);
+            transition: transform 2.5s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2001;
+        }
+
+        .door-left {
+            left: 0;
+            border-right: 5px solid #00d9ff;
+            transform-origin: left;
+        }
+
+        .door-right {
+            right: 0;
+            border-left: 5px solid #00d9ff;
+            transform-origin: right;
+        }
+
+        #escape-door.open .door-left {
+            transform: translateX(-100%);
+        }
+
+        #escape-door.open .door-right {
+            transform: translateX(100%);
+        }
+
+        .escape-light {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(0,217,255,0.5) 50%, rgba(10,14,31,0) 100%);
+            opacity: 0;
+            transition: opacity 1s;
+            z-index: 1999;
+        }
+
+        #escape-door.open .escape-light {
+            opacity: 1;
+            animation: flash 2s forwards;
+        }
+
+        @keyframes flash {
+            0% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* Floating Score Deduction */
+        .score-deduction {
+            position: absolute;
+            color: #ff0066;
+            font-weight: bold;
+            font-size: 1.5em;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+            z-index: 100;
+            text-shadow: 0 0 5px #000;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-30px); opacity: 0; }
+        }
+
+        /* Malpractice Flash */
+        @keyframes redFlash {
+            0%, 100% { background: rgba(255, 0, 0, 0); }
+            50% { background: rgba(255, 0, 0, 0.2); }
+        }
+
+        .malpractice-flash {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            animation: redFlash 0.5s infinite;
+            display: none;
+        }
+        
+        .malpractice-flash.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5em; }
+            .round-title { font-size: 1.5em; flex-direction: column; align-items: flex-start; }
+            .header { flex-direction: column; align-items: flex-start; }
+            .stats { width: 100%; justify-content: space-between; margin-top: 10px;}
+            .btn-group { flex-direction: column; }
+            .btn { width: 100%; }
+            .lang-btn { width: 100%; margin: 10px 0; }
+            .enter-btn.refresh { margin-left: 0; margin-top: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="particles" id="particles"></div>
+    <div id="malpracticeFlash" class="malpractice-flash"></div>
+    
+    <!-- Escape Door Animation Overlay -->
+    <div id="escape-door">
+        <div class="escape-light"></div>
+        <div class="door-panel door-left">
+            <div style="font-size: 5em; color: #00d9ff; opacity: 0.3;">&gt;&gt;</div>
+        </div>
+        <div class="door-panel door-right">
+            <div style="font-size: 5em; color: #00d9ff; opacity: 0.3;">&lt;&lt;</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div class="screen active" id="welcomeScreen">
+            <div class="welcome-screen">
+                <h1>⚡ ESCAPE THE LAB ⚡</h1>
+                <div class="subtitle">
+                    A story-driven technical challenge where participants solve puzzles, decode messages, 
+                    and debug Python snippets to escape a virtual research lab.<br><br>
+                    <strong>🧠 Boost logical thinking | 🐛 Master debugging | 💡 Creative problem-solving</strong>
+                </div>
+                <button class="enter-btn" onclick="game.showRegistration()">ENTER THE LAB</button>
+            </div>
+        </div>
+
+        <!-- Student Registration Screen -->
+        <div class="screen" id="studentDetailsScreen">
+            <div class="round-screen">
+                <div class="header" style="justify-content: center;">
+                    <div class="round-title">📋 AGENT REGISTRATION</div>
+                </div>
+                
+                <div class="mode-toggle">
+                    <button class="mode-btn active" id="btnSolo" onclick="game.setMode('solo')">👤 SOLO AGENT</button>
+                    <button class="mode-btn" id="btnTeam" onclick="game.setMode('team')">👥 SQUAD (Max 3)</button>
+                </div>
+
+                <div class="challenge">
+                    <div class="challenge-text" style="text-align: center;">
+                        <strong>⚠ IDENTIFICATION REQUIRED ⚠</strong><br>
+                        Enter credentials to access the secure facility.
+                    </div>
+                </div>
+                
+                <div class="input-section" style="max-width: 600px; margin: 0 auto; max-height: 50vh; overflow-y: auto;">
+                    
+                    <!-- SOLO FORM -->
+                    <div id="formSolo">
+                        <div style="margin-bottom: 20px;">
+                            <label style="display:block; margin-bottom: 10px; color: #66e3ff;">AGENT NAME:</label>
+                            <input type="text" class="answer-input" id="soloName" placeholder="Ex: Rahul" autocomplete="off">
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <label style="display:block; margin-bottom: 10px; color: #66e3ff;">ID NUMBER (ROLL NO):</label>
+                            <input type="text" class="answer-input" id="soloRoll" placeholder="Ex: CS-2024-001" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <!-- TEAM FORM -->
+                    <div id="formTeam" style="display: none;">
+                        <div style="margin-bottom: 20px;">
+                            <label style="display:block; margin-bottom: 10px; color: #ffd700;">TEAM NAME:</label>
+                            <input type="text" class="answer-input" id="teamName" placeholder="Ex: The Bug Hunters" autocomplete="off">
+                        </div>
+                        <hr style="border: 1px solid #333; margin: 20px 0;">
+                        
+                        <div style="margin-bottom: 15px;">
+                            <label style="display:block; margin-bottom: 5px; color: #66e3ff;">MEMBER 1 (LEADER):</label>
+                            <div style="display:flex; gap:10px;">
+                                <input type="text" class="answer-input" id="m1Name" placeholder="Name" style="margin:0;">
+                                <input type="text" class="answer-input" id="m1Roll" placeholder="Roll No" style="margin:0;">
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom: 15px;">
+                            <label style="display:block; margin-bottom: 5px; color: #66e3ff;">MEMBER 2 (OPTIONAL):</label>
+                            <div style="display:flex; gap:10px;">
+                                <input type="text" class="answer-input" id="m2Name" placeholder="Name" style="margin:0;">
+                                <input type="text" class="answer-input" id="m2Roll" placeholder="Roll No" style="margin:0;">
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom: 15px;">
+                            <label style="display:block; margin-bottom: 5px; color: #66e3ff;">MEMBER 3 (OPTIONAL):</label>
+                            <div style="display:flex; gap:10px;">
+                                <input type="text" class="answer-input" id="m3Name" placeholder="Name" style="margin:0;">
+                                <input type="text" class="answer-input" id="m3Roll" placeholder="Roll No" style="margin:0;">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- COMMON COLLEGE -->
+                    <div style="margin-bottom: 30px; margin-top: 20px;">
+                        <label style="display:block; margin-bottom: 10px; color: #66e3ff;">AFFILIATION (COLLEGE):</label>
+                        <input type="text" class="answer-input" id="commonCollege" placeholder="Ex: Pragati Engineering College" autocomplete="off">
+                    </div>
+
+                    <div class="message" id="regMessage"></div>
+                    
+                    <div style="text-align: center;">
+                        <button class="enter-btn" onclick="game.submitDetails()">INITIALIZE MISSION</button>
+                        <button class="enter-btn secondary" onclick="game.showWelcome()">BACK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Screen (ADMIN ONLY) -->
+        <div class="screen" id="leaderboardScreen">
+            <div class="round-screen" style="max-width: 1000px;">
+                <div class="header">
+                    <div class="round-title">🏆 HALL OF FAME [ADMIN]</div>
+                    <button class="enter-btn secondary" onclick="game.showWelcome()">BACK TO MENU</button>
+                </div>
+                <div class="challenge">
+                    <div class="challenge-text">
+                        System-wide participant data from secure database.
+                    </div>
+                </div>
+                <div class="leaderboard-table-container">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>RANK</th>
+                                <th>PARTICIPANT / TEAM</th>
+                                <th>MEMBERS / ID</th>
+                                <th>COLLEGE</th>
+                                <th>SCORE</th>
+                                <th>TIME LEFT</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboardBody">
+                            <tr><td colspan="6" style="text-align:center;">Loading secure data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Proctor Warning Modal -->
+        <div class="modal-overlay" id="proctorWarningModal">
+            <div class="round-screen" style="width: 500px; text-align: center; border-color: #ffc800; background: rgba(20, 20, 10, 0.95);">
+                <div class="round-title" style="color: #ffc800; font-size: 2em; margin-bottom: 15px;">⚠ WARNING DETECTED ⚠</div>
+                <div class="challenge-text" id="proctorWarningText" style="color: #fff; margin-bottom: 20px;">
+                    Focus lost or unauthorized action detected.
+                </div>
+                <div style="font-size: 1.5em; font-weight: bold; color: #ff0066; margin-bottom: 20px;">
+                    WARNING: <span id="warningCount">0/1</span>
+                </div>
+                <button class="enter-btn" onclick="proctor.resume()">I UNDERSTAND, RESUME</button>
+            </div>
+        </div>
+
+        <!-- Round 1: Binary Gate -->
+        <div class="screen" id="round1">
+            <div class="round-screen">
+                <div class="header">
+                    <div class="round-title">
+                        🔢 Round 1: Binary Gate
+                    </div>
+                    <div class="stats">
+                        <div class="stat" id="statBox1">Score: <span id="score1">0</span> <span id="potential1" style="font-size:0.7em; color:#66e3ff;">(+15)</span></div>
+                        <div class="stat timer">Time: <span id="timer1">20:00</span></div>
+                    </div>
+                </div>
+                <div class="challenge">
+                    <div id="r1-progress" style="text-align:center; color:#ffff00; margin-bottom:10px; font-weight:bold;">SECURITY LAYER 1/2</div>
+                    <div class="challenge-text" id="challenge1"></div>
+                    <div class="code-block" id="code1"></div>
+                    <div class="challenge-text">
+                        💡 <em>Hint: Each binary number represents an ASCII character.</em>
+                    </div>
+                </div>
+                <div class="input-section">
+                    <input type="text" class="answer-input" id="answer1" placeholder="Enter your decoded answer..." autocomplete="off">
+                    <div class="btn-group">
+                        <button class="btn" onclick="game.submitAnswer(1)">Submit Answer</button>
+                        <button class="btn" id="hint1-1" onclick="game.showHint(1, 1)">Hint 1 (-5 pts)</button>
+                        <button class="btn" id="hint1-2" onclick="game.showHint(1, 2)" disabled style="opacity: 0.5; cursor: not-allowed;">Hint 2 (-5 pts)</button>
+                        <button class="btn" id="hint1-3" onclick="game.showHint(1, 3)" disabled style="opacity: 0.5; cursor: not-allowed;">Hint 3 (-5 pts)</button>
+                    </div>
+                </div>
+                <div class="message" id="msg1"></div>
+                <div class="hint-section" id="hintBox1"></div>
+            </div>
+        </div>
+
+        <!-- Round 2: Code Breaker -->
+        <div class="screen" id="round2">
+            <div class="round-screen">
+                <div class="header">
+                    <div class="round-title">🐍 Round 2: Code Breaker (BASIC)</div>
+                    <div class="stats">
+                        <div class="stat" id="statBox2">Score: <span id="score2">0</span> <span id="potential2" style="font-size:0.7em; color:#66e3ff;">(+40)</span></div>
+                        <div class="stat timer">Time: <span id="timer2">20:00</span></div>
+                    </div>
+                </div>
+                
+                <!-- Language Selector -->
+                <div id="round2-selector" class="lang-selector-container">
+                    <h3 class="subtitle" style="margin-bottom: 40px; color: #fff;">CHOOSE YOUR WEAPON</h3>
+                    <div>
+                        <button class="lang-btn" onclick="game.selectLanguage('python')">PYTHON 🐍</button>
+                        <button class="lang-btn" onclick="game.selectLanguage('java')">JAVA ☕</button>
+                        <button class="lang-btn" onclick="game.selectLanguage('c')">C ℂ</button>
+                    </div>
+                </div>
+
+                <!-- Content (Hidden until lang selected) -->
+                <div id="round2-content" style="display:none;">
+                    <div class="challenge">
+                        <div class="challenge-text" id="challenge2"></div>
+                        <div class="code-block" id="code2"></div>
+                        <div class="challenge-text">
+                            🔧 <em>Debug the logic. Enter the <strong>corrected line</strong> of code.</em>
+                        </div>
+                    </div>
+                    <div class="input-section">
+                        <input type="text" class="answer-input" id="answer2" placeholder="Type the corrected code line here..." autocomplete="off">
+                        <div class="btn-group" id="round2-btn-group">
+                            <button class="btn" onclick="game.submitAnswer(2)">Submit Answer</button>
+                            <!-- Hints Removed for Round 2 -->
+                        </div>
+                    </div>
+                    <div class="message" id="msg2"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Round 3: Encryption Lock -->
+        <div class="screen" id="round3">
+            <div class="round-screen">
+                <div class="header">
+                    <div class="round-title">
+                        🔐 Round 3: Advanced Encryption
+                    </div>
+                    <div class="stats">
+                        <div class="stat" id="statBox3">Score: <span id="score3">0</span> <span id="potential3" style="font-size:0.7em; color:#66e3ff;">(+15)</span></div>
+                        <div class="stat timer">Time: <span id="timer3">20:00</span></div>
+                    </div>
+                </div>
+                <div class="challenge">
+                    <div id="r3-progress" style="text-align:center; color:#ffff00; margin-bottom:10px; font-weight:bold;">DECRYPTION LAYER 1/2</div>
+                    <div class="challenge-text" id="challenge3"></div>
+                    <div class="code-block" id="code3"></div>
+                    <div class="challenge-text">
+                        🔑 <em>Pattern identification required. The cipher model changes every time.</em>
+                    </div>
+                </div>
+                <div class="input-section">
+                    <input type="text" class="answer-input" id="answer3" placeholder="Enter the decoded word..." autocomplete="off">
+                    <div class="btn-group">
+                        <button class="btn" onclick="game.submitAnswer(3)">Submit Answer</button>
+                        <button class="btn" id="hint3-1" onclick="game.showHint(3, 1)">Hint 1 (-5 pts)</button>
+                        <button class="btn" id="hint3-2" onclick="game.showHint(3, 2)" disabled style="opacity: 0.5; cursor: not-allowed;">Hint 2 (-5 pts)</button>
+                        <button class="btn" id="hint3-3" onclick="game.showHint(3, 3)" disabled style="opacity: 0.5; cursor: not-allowed;">Hint 3 (-5 pts)</button>
+                    </div>
+                </div>
+                <div class="message" id="msg3"></div>
+                <div class="hint-section" id="hintBox3"></div>
+            </div>
+        </div>
+
+        <!-- Completion Screen -->
+        <div class="screen" id="completionScreen">
+            <div class="round-screen completion-screen">
+                <h2>🎊 CONGRATULATIONS! 🎊</h2>
+                <div class="challenge-text">
+                    You've successfully escaped the lab! Your logical thinking, debugging skills, 
+                    and problem-solving abilities proved exceptional.
+                </div>
+                <div class="final-stats">
+                    <div style="text-align: center; color: #fff; margin-bottom: 20px; font-weight: bold;">--- AGENT DETAILS ---</div>
+                    <div id="completionDetails">
+                        <!-- Populated by JS based on mode -->
+                    </div>
+                    <div style="margin-top: 20px;"></div>
+                    <div><strong>Total Score:</strong> <span id="finalScore">0</span> points</div>
+                    <div><strong>Time Remaining:</strong> <span id="finalTime">--:--</span></div>
+                    <div><strong>Hints Used:</strong> <span id="totalHints">0</span></div>
+                    <div><strong>Status:</strong> <span style="color:#00ff00" id="finalStatus">ESCAPED</span></div>
+                </div>
+                <button class="enter-btn" onclick="game.reset()">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="round-screen" style="width: 400px; text-align: center;">
+            <div class="round-title" style="font-size: 1.5em; margin-bottom: 20px;">SYSTEM ACCESS</div>
+            <input type="password" id="adminPassword" class="answer-input" placeholder="Enter Admin Password">
+            <button class="enter-btn" onclick="admin.login()">ACCESS</button>
+            <button class="enter-btn secondary" style="margin-top: 10px;" onclick="admin.close()">CANCEL</button>
+        </div>
+    </div>
+
+    <!-- Time Up Modal -->
+    <div class="modal-overlay" id="timeUpModal">
+        <div class="round-screen" style="width: 500px; text-align: center; border-color: #ff0066; background: rgba(10, 14, 31, 1);">
+            <div class="time-up-text">⏰ TIME UP!</div>
+            <div class="challenge-text" style="color: #ff6699;">
+                SYSTEM LOCKDOWN INITIATED.<br>
+                The facility has been sealed.
+            </div>
+            <button class="enter-btn danger" onclick="game.endGame(false)">VIEW REPORT</button>
+        </div>
+    </div>
+
+    <!-- Hidden Admin Trigger (Bottom Right) -->
+    <div class="admin-trigger" onclick="admin.open()">🔒</div>
+
+    <!-- FIREBASE MODULE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        // --- PASTE YOUR FIREBASE CONFIG HERE ---
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // --- Init Firebase ---
+        let db = null;
+        let auth = null;
+        let isFirebaseActive = false;
+        
+        if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                signInAnonymously(auth).catch(console.error);
+                isFirebaseActive = true;
+                console.log("Firebase initialized successfully.");
+            } catch (e) {
+                console.error("Firebase init failed:", e);
+            }
+        } else {
+            console.warn("Firebase not configured. Using localStorage (Data will NOT sync across devices).");
+        }
+
+        // --- AUDIO SYSTEM ---
+        const audio = {
+            ctx: null,
+            init: function() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+            playTone: function(freq, type, duration, delay = 0) {
+                if (!this.ctx) this.init();
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                
+                gain.gain.setValueAtTime(0.1, this.ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+                
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(this.ctx.currentTime + delay);
+                osc.stop(this.ctx.currentTime + delay + duration);
+            },
+            hover: function() { this.playTone(400, 'sine', 0.1); },
+            click: function() { this.playTone(600, 'square', 0.05); },
+            success: function() { 
+                this.playTone(600, 'sine', 0.1);
+                this.playTone(800, 'sine', 0.1, 0.1);
+                this.playTone(1200, 'sine', 0.3, 0.2);
+            },
+            error: function() { 
+                this.playTone(150, 'sawtooth', 0.3); 
+                this.playTone(100, 'sawtooth', 0.3, 0.1); 
+            },
+            alarm: function() {
+                this.playTone(800, 'sawtooth', 0.5);
+                this.playTone(600, 'sawtooth', 0.5, 0.5);
+            },
+            win: function() {
+                // Door sound (Low Rumble)
+                this.playTone(100, 'sawtooth', 2.0);
+                this.playTone(50, 'square', 2.0);
+                
+                // Victory Melody (Arpeggio)
+                setTimeout(() => this.playTone(523.25, 'sine', 0.2), 500); // C5
+                setTimeout(() => this.playTone(659.25, 'sine', 0.2), 700); // E5
+                setTimeout(() => this.playTone(783.99, 'sine', 0.2), 900); // G5
+                setTimeout(() => this.playTone(1046.50, 'sine', 0.6), 1100); // C6
+            }
+        };
+
+        // Add Audio Listeners to Buttons
+        document.addEventListener('mouseover', e => {
+            if(e.target.tagName === 'BUTTON' || e.target.classList.contains('enter-btn')) audio.hover();
+        });
+        document.addEventListener('click', e => {
+             if(e.target.tagName === 'BUTTON' || e.target.classList.contains('enter-btn')) audio.click();
+        });
+
+        // --- Game Data ---
+        const questionPools = {
+            round1: [
+                { text: 'System Exit Protocol initiated. Decode to confirm:', code: '01000101 01011000 01001001 01010100', answer: 'EXIT', hints: ['Ends the program.', 'Opposite of Entry.', 'System call to terminate.'] },
+                { text: 'Door mechanism locked. Decode to release:', code: '01001111 01010000 01000101 01001110', answer: 'OPEN', hints: ['File operation.', 'Not closed.', ' accessible.'] },
+                { text: 'Source file detected. Identify the content:', code: '01000011 01001111 01000100 01000101', answer: 'CODE', hints: ['Source text.', 'Machine instructions.', 'Script.'] },
+                { text: 'Security status active. Decode status:', code: '01001100 01001111 01000011 01001011', answer: 'LOCK', hints: ['Thread safety mechanism.', 'Prevents access.', 'Mutex.'] },
+                { text: 'Decryption tool required. Decode object:', code: '01001011 01000101 01011001', answer: 'KEY', hints: ['Crypto necessity.', 'Map identifier.', 'Unlocks values.'] },
+                { text: 'Facility Location Identifier:', code: '01001100 01000001 01000010', answer: 'LAB', hints: ['Experiment environment.', 'Research room.', 'Color model.'] },
+                { text: 'Perimeter Checkpoint. Identify:', code: '01000111 01000001 01010100 01000101', answer: 'GATE', hints: ['Logic circuit part.', 'Airport terminal section.', 'Barrier.'] },
+                { text: 'Area Designation:', code: '01010010 01001111 01001111 01001101', answer: 'ROOM', hints: ['Encapsulated space.', 'Part of a house.', 'Class allocation.'] },
+                { text: 'Status Report. System is:', code: '01010011 01000001 01000110 01000101', answer: 'SAFE', hints: ['Protected state.', 'Not hazardous.', 'Vault.'] },
+                { text: 'Unauthorized Attempt Detected:', code: '01001000 01000001 01000011 01001011', answer: 'HACK', hints: ['Quick fix.', 'Intrusion.', 'Cut roughly.'] },
+                { text: 'Information Stream Incoming:', code: '01000100 01000001 01010100 01000001', answer: 'DATA', hints: ['Processed by algorithms.', 'Information units.', 'Android name.'] },
+                { text: 'Investigation artifact found:', code: '01000011 01001100 01010101 01000101', answer: 'CLUE', hints: ['Investigation lead.', 'Hint.', 'Board game.'] },
+                { text: 'Navigation Route:', code: '01010000 01000001 01010100 01001000', answer: 'PATH', hints: ['File address.', 'Route.', 'Execution flow.'] },
+                { text: 'Physical Barrier Identified:', code: '01000100 01001111 01001111 01010010', answer: 'DOOR', hints: ['Entry point.', 'Portal.', 'Physical access object.'] },
+                { text: 'Tracking Program Initiated:', code: '01010100 01010010 01000001 01000011 01000101', answer: 'TRACE', hints: ['Follow execution.', 'Stack print.', 'Outline.'] },
+                { text: 'Core Infrastructure:', code: '01010011 01011001 01010011 01010100 01000101 01001101', answer: 'SYSTEM', hints: ['Complex assembly.', 'Operating platform.', 'Structure.'] },
+                { text: 'Permission Level:', code: '01000001 01000011 01000011 01000101 01010011 01010011', answer: 'ACCESS', hints: ['Permission.', 'Database software.', 'Entry capability.'] },
+                { text: 'Primary Objective:', code: '01000101 01010011 01000011 01000001 01010000 01000101', answer: 'ESCAPE', hints: ['Exit sequence.', 'Keyboard key.', 'Flee.'] },
+                { text: 'Stage Identifier:', code: '01001100 01000101 01010110 01000101 01001100', answer: 'LEVEL', hints: ['Degree of difficulty.', 'Flat surface.', 'Palindrome.'] },
+                { text: 'Command Executed:', code: '01010101 01001110 01001100 01001111 01000011 01001011', answer: 'UNLOCK', hints: ['Free from constraints.', 'Open security.', 'Release.'] }
+            ],
+            round2: {
+                python: [
+                    { 
+                        text: 'Fix the invalid operator:', 
+                        code: 'def check_status(user_id):\n    print("Checking user status...")\n    status = "active"\n    if status = "active":\n        print(f"User {user_id} is online")\n        return True\n    return False', 
+                        answer: ['if status == "active":', 'if status == "active"', 'if status == \'active\':', 'if status == \'active\'', '==', 'status == "active"'] 
+                    },
+                    { 
+                        text: 'Fix the incorrect keyword:', 
+                        code: 'pi = 3.14159\n\nfunction calculate_circle_area(radius):\n    if radius < 0:\n        return 0\n    area = pi * (radius ** 2)\n    print(f"Area is {area}")\n    return area', 
+                        answer: ['def calculate_circle_area(radius):', 'def calculate_circle_area(radius)', 'def']
+                    },
+                    { 
+                        text: 'Fix the boolean error:', 
+                        code: 'def toggle_system():\n    system_ready = False\n    print("Initializing...")\n    system_ready = true\n    if system_ready:\n        print("System GO")\n    else:\n        print("System NO-GO")', 
+                        answer: ['system_ready = True', 'True', 'system_ready = True;']
+                    },
+                    { 
+                        text: 'Fix the incorrect method:', 
+                        code: 'def add_items():\n    shopping_cart = []\n    print("Adding items...")\n    shopping_cart.append("Apples")\n    shopping_cart.append("Bananas")\n    shopping_cart.push("Oranges")\n    print(f"Cart: {shopping_cart}")', 
+                        answer: ['shopping_cart.append("Oranges")', 'shopping_cart.append(\'Oranges\')', 'append', '.append']
+                    },
+                    { 
+                        text: 'Fix the invalid increment:', 
+                        code: 'def increment_counter(limit):\n    count = 0\n    while count < limit:\n        print(f"Count is {count}")\n        count++\n    print("Done")', 
+                        answer: ['count += 1', 'count = count + 1', 'count+=1']
+                    },
+                    { 
+                        text: 'Fix the keyword error:', 
+                        code: 'def check_grade(score):\n    if score >= 90:\n        print("Grade: A")\n    else if score >= 80:\n        print("Grade: B")\n    else:\n        print("Grade: C")\n    print("Grading complete")', 
+                        answer: ['elif score >= 80:', 'elif score >= 80', 'elif']
+                    },
+                    { 
+                        text: 'Fix the type error value (that causes mismatch):', 
+                        code: 'def get_next_age():\n    name = input("Enter name: ")\n    current_age = "25"\n    print(f"Calculating next year for {name}")\n    next_age = current_age + 1\n    print(f"Next year: {next_age}")', 
+                        answer: ['next_age = int(current_age) + 1', 'int(current_age)', 'int("25")', '25']
+                    }, 
+                    { 
+                        text: 'Fix the null equivalent error:', 
+                        code: 'def fetch_data(api_endpoint):\n    print(f"Connecting to {api_endpoint}...")\n    response = None\n    error_code = null\n    if error_code is None:\n        print("Success")\n    else:\n        print("Failed")', 
+                        answer: ['error_code = None', 'None']
+                    },
+                    { 
+                        text: 'Fix the invalid loop iterable:', 
+                        code: 'def countdown_timer():\n    print("Starting countdown")\n    limit = 10\n    for i in limit:\n        print(i)\n        if i == 5:\n            print("Halfway there")\n    print("Liftoff")', 
+                        answer: ['for i in range(limit):', 'range(limit)', 'range(10)']
+                    },
+                    { 
+                        text: 'Fix the wrong block opener:', 
+                        code: 'def process_queue(queue):\n    count = 0\n    while count < 5 then\n        print(f"Processing item {count}")\n        count += 1\n    print("Queue empty")', 
+                        answer: ['while count < 5:', 'while count < 5', ':', 'then']
+                    }
+                ],
+                java: [
+                    { 
+                        text: 'Fix the lowercase error:', 
+                        code: 'public class Logger {\n    public static void log(String msg) {\n        String timestamp = "12:00 PM";\n        system.out.println(timestamp + ": " + msg);\n    }\n    public static void main(String[] args) {\n        log("System started");\n    }\n}', 
+                        answer: ['System.out.println(timestamp + ": " + msg);', 'System.out.println', 'System']
+                    },
+                    { 
+                        text: 'Fix the string quote error:', 
+                        code: 'public class Greeter {\n    public static void main(String[] args) {\n        String greeting = \'Hello World\';\n        String name = "User";\n        System.out.println(greeting + " " + name);\n    }\n}', 
+                        answer: ['String greeting = "Hello World";', '"Hello World"']
+                    },
+                    { 
+                        text: 'Fix the assignment error:', 
+                        code: 'public class Checker {\n    public static void main(String[] args) {\n        int score = 100;\n        int max = 100;\n        if(score = max) {\n            System.out.println("Perfect!");\n        }\n    }\n}', 
+                        answer: ['if(score == max) {', 'if(score == max)', '==']
+                    },
+                    { 
+                        text: 'Fix the invalid keyword:', 
+                        code: 'public class Constants {\n    public static void main(String[] args) {\n        const double PI = 3.14159;\n        int radius = 5;\n        double area = PI * radius * radius;\n        System.out.println("Area: " + area);\n    }\n}', 
+                        answer: ['final double PI = 3.14159;', 'final']
+                    },
+                    { 
+                        text: 'Fix the invalid type:', 
+                        code: 'public class Status {\n    public static void main(String[] args) {\n        bool isReady = true;\n        if(isReady) {\n            System.out.println("Go!");\n        } else {\n            System.out.println("Stop.");\n        }\n    }\n}', 
+                        answer: ['boolean isReady = true;', 'boolean']
+                    },
+                    { 
+                        text: 'Fix the missing syntax:', 
+                        code: 'import java.util.ArrayList;\npublic class Numbers {\n    public static void main(String[] args) {\n        ArrayList<int> scores = new ArrayList<>();\n        scores.add(95);\n        scores.add(88);\n        System.out.println(scores);\n    }\n}', 
+                        answer: ['ArrayList<Integer> scores = new ArrayList<>();', 'Integer']
+                    },
+                    { 
+                        text: 'Fix the property access error:', 
+                        code: 'public class StringUtil {\n    public static void printLength(String text) {\n        if(text != null) {\n            int len = text.length;\n            System.out.println("Length: " + len);\n        }\n    }\n}', 
+                        answer: ['int len = text.length();', 'length()', '.length()']
+                    },
+                    { 
+                        text: 'Fix the method signature error:', 
+                        code: 'public class Application {\n    public void static main(String[] args) {\n        System.out.println("Loading...");\n        init();\n        System.out.println("Done.");\n    }\n    static void init() { }\n}', 
+                        answer: ['public static void main(String[] args) {', 'public static void main', 'static void']
+                    },
+                    { 
+                        text: 'Fix the logic operator error:', 
+                        code: 'public class Equality {\n    public static void main(String[] args) {\n        int a = 5;\n        int b = 5;\n        if(a === b) {\n            System.out.println("Equal");\n        }\n    }\n}', 
+                        answer: ['if(a == b) {', 'if(a == b)', '==']
+                    },
+                    { 
+                        text: 'Fix the float literal error:', 
+                        code: 'public class Physics {\n    public static void main(String[] args) {\n        float gravity = 9.8f;\n        float mass = 5.5; \n        System.out.println("Force: " + (mass * gravity));\n    }\n}', 
+                        answer: ['float mass = 5.5f;', '5.5f']
+                    }
+                ],
+                c: [
+                    { 
+                        text: 'Fix the incorrect function:', 
+                        code: '#include <stdio.h>\nint main() {\n    int status = 1;\n    if(status) {\n        print("Operation Successful\\n");\n    }\n    return 0;\n}', 
+                        answer: ['printf("Operation Successful\\n");', 'printf']
+                    },
+                    { 
+                        text: 'Fix the invalid syntax:', 
+                        code: '#include <stdio.h>\nint main() {\n    int width = 10;\n    int height = 5;\n    int area := width * height;\n    printf("Area: %d\\n", area);\n    return 0;\n}', 
+                        answer: ['int area = width * height;', '=', 'area =']
+                    },
+                    { 
+                        text: 'Fix the string type error:', 
+                        code: '#include <stdio.h>\nint main() {\n    string name = "Player1";\n    int score = 500;\n    printf("User: %s\\n", name);\n    printf("Score: %d\\n", score);\n    return 0;\n}', 
+                        answer: ['char name[] = "Player1";', 'char *name = "Player1";', 'char name[]', 'char* name']
+                    },
+                    { 
+                        text: 'Fix the missing pointer symbol:', 
+                        code: '#include <stdio.h>\nint main() {\n    int age;\n    printf("Enter age: ");\n    scanf("%d", age);\n    printf("You are %d years old\\n", age);\n    return 0;\n}', 
+                        answer: ['scanf("%d", &age);', '&age']
+                    },
+                    { 
+                        text: 'Fix the missing directive char:', 
+                        code: 'include <stdio.h>\n\nint main() {\n    printf("System Init...\\n");\n    int code = 200;\n    return 0;\n}', 
+                        answer: ['#include <stdio.h>', '#include']
+                    },
+                    { 
+                        text: 'Fix the invalid array init:', 
+                        code: '#include <stdio.h>\nint main() {\n    int arr(5);\n    arr[0] = 10;\n    arr[1] = 20;\n    printf("First: %d\\n", arr[0]);\n    return 0;\n}', 
+                        answer: ['int arr[5];', 'arr[5]', 'arr[5]']
+                    },
+                    { 
+                        text: 'Fix the assignment error:', 
+                        code: '#include <stdio.h>\nint main() {\n    int fuel = 100;\n    if (fuel = 0) {\n        printf("Warning: Tank Empty\\n");\n    } else {\n        printf("Fuel: %d%%\\n", fuel);\n    }\n    return 0;\n}', 
+                        answer: ['if (fuel == 0) {', 'if (fuel == 0)', '==']
+                    },
+                    { 
+                        text: 'Fix the invalid operator:', 
+                        code: '#include <stdio.h>\nint main() {\n    int base = 2;\n    int exp = 3;\n    int result = base ** exp;\n    printf("Result: %d\\n", result);\n    return 0;\n}', 
+                        answer: ['int result = base * base * base;', 'pow(base, exp)']
+                    },
+                    { 
+                        text: 'Fix the invalid quotes:', 
+                        code: '#include <stdio.h>\nint main() {\n    char grade = "A";\n    if(grade == \'A\') {\n        printf("Excellent work!\\n");\n    }\n    return 0;\n}', 
+                        answer: ["char grade = 'A';", "'A'"]
+                    },
+                    { 
+                        text: 'Fix the float mismatch:', 
+                        code: '#include <stdio.h>\nint main() {\n    int counter = 100;\n    printf("Current count:\\n");\n    printf("%f", counter);\n    printf("\\nDone.");\n    return 0;\n}', 
+                        answer: ['printf("%d", counter);', '%d']
+                    }
+                ]
+            },
+            round3: [
+                // Caesar (+3) - Adjusted to decrypt -3
+                { model: 'caesar', text: 'Decrypt (Caesar -3):', code: 'URERW', answer: 'ROBOT', hints: ['A trio retreat.', 'Julius walked backward three steps.', 'Metal man minus three.'] },
+                { model: 'caesar', text: 'Decrypt (Caesar -3):', code: 'VHQVRU', answer: 'SENSOR', hints: ['Three steps into the past.', 'Detects without touching.', 'S is the key start.'] },
+                { model: 'caesar', text: 'Decrypt (Caesar -3):', code: 'FLUFXLW', answer: 'CIRCUIT', hints: ['Reverse the trio shift.', 'Electrical loop.', 'Ends where it began? No, ends in T.'] },
+                { model: 'caesar', text: 'Decrypt (Caesar -3):', code: 'PRWRU', answer: 'MOTOR', hints: ['Back up 3.', 'Drives the machine.', 'M starts the movement.'] },
+                
+                // Mirror (A-Z)
+                { model: 'mirror', text: 'Decrypt (Mirror A<->Z):', code: 'ZIIZB', answer: 'ARRAY', hints: ['Alice\'s looking glass.', 'The end is the beginning.', 'A list structure.'] },
+                { model: 'mirror', text: 'Decrypt (Mirror A<->Z):', code: 'OLTRX', answer: 'LOGIC', hints: ['Reflect the alphabet.', 'Reasoning reversed.', 'L starts the thought.'] },
+                { model: 'mirror', text: 'Decrypt (Mirror A<->Z):', code: 'HGZXP', answer: 'STACK', hints: ['Z is A\'s shadow.', 'LIFO in the mirror.', 'Pile it up.'] },
+                { model: 'mirror', text: 'Decrypt (Mirror A<->Z):', code: 'JFVFV', answer: 'QUEUE', hints: ['The glass reflects Q.', 'FIFO flipped.', 'Line up.'] },
+
+                // ROT13
+                { model: 'rot13', text: 'Decrypt (ROT13):', code: 'FREIRE', answer: 'SERVER', hints: ['Half a circle turn.', '13 is the magic number.', 'Hosts the game.'] },
+                { model: 'rot13', text: 'Decrypt (ROT13):', code: 'XREARY', answer: 'KERNEL', hints: ['Midpoint rotation.', 'Core of the OS.', 'K is X\'s partner.'] },
+                { model: 'rot13', text: 'Decrypt (ROT13):', code: 'CEBPRFF', answer: 'PROCESS', hints: ['Rotate by a baker\'s dozen.', 'Running task.', 'P starts the action.'] },
+                { model: 'rot13', text: 'Decrypt (ROT13):', code: 'OHSSRE', answer: 'BUFFER', hints: ['13 steps forward or back.', 'Temporary holding.', 'B shields the data.'] },
+
+                // Keyboard Shift (Right of key)
+                { model: 'keyboard', text: 'Decrypt (Keyboard Shift):', code: 'BP;YSHR', answer: 'VOLTAGE', hints: ['Look at your keyboard.', 'Keys are to the right.', 'Electric potential.'] },
+                { model: 'keyboard', text: 'Decrypt (Keyboard Shift):', code: 'VITTRMY', answer: 'CURRENT', hints: ['QWERTY shift.', 'Typed neighbor keys.', 'Flow of charge.'] },
+                { model: 'keyboard', text: 'Decrypt (Keyboard Shift):', code: 'VPFR', answer: 'CODE', hints: ['Spatial shift.', 'Look left of input.', 'Program instructions.'] },
+                { model: 'keyboard', text: 'Decrypt (Keyboard Shift):', code: 'OM[IY', answer: 'INPUT', hints: ['Adjacent keys.', 'Data entry.', 'Starts with I.'] },
+
+                // Alternate (+1, -1)
+                { model: 'alt', text: 'Decrypt (Alt +1, -1):', code: 'THHMBK', answer: 'SIGNAL', hints: ['Odd +1, Even -1.', 'Transmission.', 'Traffic light.'] },
+                { model: 'alt', text: 'Decrypt (Alt +1, -1):', code: 'NNETMD', answer: 'MODULE', hints: ['Zigzag shift.', 'Component part.', 'Space station unit.'] },
+                { model: 'alt', text: 'Decrypt (Alt +1, -1):', code: 'EQJUFQ', answer: 'DRIVER', hints: ['Up then down.', 'Software interface.', 'Controls hardware.'] },
+                { model: 'alt', text: 'Decrypt (Alt +1, -1):', code: 'NDNNSX', answer: 'MEMORY', hints: ['+1 then -1.', 'Storage capacity.', 'Brain function.'] }
+            ]
+        };
+
+        // --- Game Engine ---
+        const game = {
+            score: 0, 
+            timeLeft: 20 * 60,
+            timerInterval: null,
+            currentQuestions: {},
+            currentLang: null,
+            hintsUsed: 0,
+            round1SolvedCount: 0, 
+            round3SolvedCount: 0,
+            round3PrevModel: null,
+            roundRewards: { 1: 15, 2: 40, 3: 15 },
+            currentRoundRewards: { 1: 15, 2: 40, 3: 15 },
+            participant: {}, 
+            mode: 'solo',
+            
+            init: function() {
+                this.createParticles();
+                this.randomizeQuestions();
+                this.currentRoundRewards = { 1: 15, 2: 40, 3: 15 };
+                this.score = 0;
+                this.round1SolvedCount = 0;
+                this.round3SolvedCount = 0;
+                this.round3PrevModel = null;
+            },
+
+            randomizeQuestions: function() {
+                // Round 1
+                this.pickNewQuestion(1);
+                // Round 3
+                this.pickNewQuestion(3);
+                // Round 2 resets
+                this.currentQuestions[2] = null; 
+                this.currentLang = null;
+            },
+            
+            pickNewQuestion: function(round) {
+                if(round === 2 && !this.currentLang) return;
+                
+                let pool;
+                if(round === 1) pool = questionPools.round1;
+                else if(round === 2) pool = questionPools.round2[this.currentLang];
+                else pool = questionPools.round3;
+                
+                let newQ;
+                // Try to avoid repeat
+                let attempts = 0;
+                do {
+                    // Special logic for Round 3: Filter by model if needed
+                    if (round === 3 && this.round3PrevModel) {
+                        const candidates = pool.filter(q => q.model !== this.round3PrevModel);
+                        if (candidates.length > 0) {
+                            newQ = candidates[Math.floor(Math.random() * candidates.length)];
+                        } else {
+                            // Fallback if filtering fails (shouldn't happen with 5 models)
+                            newQ = pool[Math.floor(Math.random() * pool.length)];
+                        }
+                    } else {
+                        newQ = pool[Math.floor(Math.random() * pool.length)];
+                    }
+                    attempts++;
+                } while (newQ === this.currentQuestions[round] && attempts < 5);
+                
+                this.currentQuestions[round] = newQ;
+                
+                // Store model for Round 3 tracking
+                if (round === 3) {
+                    this.round3PrevModel = newQ.model;
+                }
+            },
+
+            createParticles: function() {
+                const container = document.getElementById('particles');
+                container.innerHTML = '';
+                for(let i = 0; i < 50; i++) {
+                    const p = document.createElement('div');
+                    p.className = 'particle';
+                    p.style.left = Math.random() * 100 + '%';
+                    p.style.top = Math.random() * 100 + '%';
+                    p.style.animationDelay = (Math.random() * 5) + 's';
+                    p.style.opacity = Math.random();
+                    container.appendChild(p);
+                }
+            },
+            
+            showWelcome: function() {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById('welcomeScreen').classList.add('active');
+            },
+
+            showRegistration: function() {
+                // Request Fullscreen immediately upon entering the lab
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().catch(err => console.log("Fullscreen request failed:", err));
+                }
+
+                document.getElementById('welcomeScreen').classList.remove('active');
+                document.getElementById('studentDetailsScreen').classList.add('active');
+                this.setMode('solo'); // default
+            },
+
+            setMode: function(mode) {
+                this.mode = mode;
+                // Reset errors and messages
+                const msg = document.getElementById('regMessage');
+                msg.style.display = 'none';
+                document.querySelectorAll('.answer-input').forEach(i => i.classList.remove('input-error'));
+
+                if(mode === 'solo') {
+                    document.getElementById('btnSolo').classList.add('active');
+                    document.getElementById('btnTeam').classList.remove('active');
+                    document.getElementById('formSolo').style.display = 'block';
+                    document.getElementById('formTeam').style.display = 'none';
+                } else {
+                    document.getElementById('btnSolo').classList.remove('active');
+                    document.getElementById('btnTeam').classList.add('active');
+                    document.getElementById('formSolo').style.display = 'none';
+                    document.getElementById('formTeam').style.display = 'block';
+                }
+            },
+
+            submitDetails: function() {
+                const msg = document.getElementById('regMessage');
+                document.querySelectorAll('.answer-input').forEach(el => el.classList.remove('input-error', 'shake'));
+                msg.style.display = 'none';
+
+                let errors = [];
+                let allEmpty = true;
+
+                // Simple validation logic (truncated for brevity, logic remains similar to original)
+                const getVal = (id) => document.getElementById(id).value.trim();
+                const college = getVal('commonCollege');
+                
+                if(this.mode === 'solo') {
+                    const name = getVal('soloName');
+                    const roll = getVal('soloRoll');
+                    if(!name || !roll || !college) errors.push("All fields required");
+                    if(roll && !/^[a-zA-Z0-9]{10}$/.test(roll)) errors.push("ID must be 10 chars");
+                    
+                    if(errors.length === 0) {
+                        this.participant = { type: 'solo', name, roll: roll.toUpperCase(), college };
+                    }
+                } else {
+                    const team = getVal('teamName');
+                    const m1n = getVal('m1Name');
+                    const m1r = getVal('m1Roll');
+                    if(!team || !m1n || !m1r || !college) errors.push("Team Name, Leader, and College required");
+                     if(m1r && !/^[a-zA-Z0-9]{10}$/.test(m1r)) errors.push("Leader ID must be 10 chars");
+                    
+                    if(errors.length === 0) {
+                        const members = [{name: m1n, roll: m1r.toUpperCase()}];
+                        // Add others if present
+                        if(getVal('m2Name')) members.push({name: getVal('m2Name'), roll: getVal('m2Roll')});
+                        if(getVal('m3Name')) members.push({name: getVal('m3Name'), roll: getVal('m3Roll')});
+                        this.participant = { type: 'team', teamName: team, members, college };
+                    }
+                }
+
+                if(errors.length > 0) {
+                    msg.className = 'message error shake';
+                    msg.innerHTML = '⚠ ' + errors[0];
+                    msg.style.display = 'block';
+                    return;
+                }
+
+                document.getElementById('studentDetailsScreen').classList.remove('active');
+                proctor.enable();
+                this.start();
+            },
+
+            start: function() {
+                document.getElementById('round1').classList.add('active');
+                this.setupRound(1);
+                this.startTimer();
+                this.updateScoreDisplay(1);
+            },
+
+            setupRound: function(roundNum) {
+                if (roundNum === 2) {
+                    document.getElementById('round2-selector').style.display = 'block';
+                    document.getElementById('round2-content').style.display = 'none';
+                    return;
+                }
+                this.renderQuestion(roundNum);
+            },
+
+            renderQuestion: function(roundNum) {
+                const q = this.currentQuestions[roundNum];
+                if(!q) return;
+
+                document.getElementById(`challenge${roundNum}`).innerHTML = q.text;
+                let formattedCode = q.code
+                    .replace(/</g, '&lt;') 
+                    .replace(/>/g, '&gt;')
+                    .replace(/"(.*?)"/g, '<span class="string">"$1"</span>')
+                    .replace(/\d+/g, '<span class="number">$&</span>');
+                document.getElementById(`code${roundNum}`).innerHTML = formattedCode;
+                this.updateScoreDisplay(roundNum);
+                
+                if (roundNum === 2) {
+                    const ansInput = document.getElementById(`answer${roundNum}`);
+                    if(ansInput) ansInput.placeholder = "Type the corrected line or fixed segment...";
+                }
+                
+                // Round 1 Progress Text
+                if (roundNum === 1) {
+                    const progText = document.getElementById('r1-progress');
+                    progText.innerText = `SECURITY LAYER ${this.round1SolvedCount + 1}/2`;
+                }
+                
+                // Round 3 Progress Text
+                if (roundNum === 3) {
+                    const progText = document.getElementById('r3-progress');
+                    if(progText) progText.innerText = `DECRYPTION LAYER ${this.round3SolvedCount + 1}/2`;
+                }
+            },
+
+            selectLanguage: function(lang) {
+                this.currentLang = lang;
+                this.pickNewQuestion(2);
+                document.getElementById('round2-selector').style.display = 'none';
+                document.getElementById('round2-content').style.display = 'block';
+                this.renderQuestion(2);
+            },
+
+            loadNextQuestion: function(round) {
+                this.pickNewQuestion(round);
+                
+                // Reset Rewards & Hints Logic
+                this.currentRoundRewards[round] = this.roundRewards[round];
+                
+                // Reset Hints UI
+                if(round !== 2) {
+                    for (let h = 1; h <= 3; h++) {
+                        const btn = document.getElementById(`hint${round}-${h}`);
+                        if(btn) {
+                            let cost;
+                            if(round === 1 || round === 3) cost = 5;
+                            else cost = [0, 10, 15, 20][h];
+                            
+                            btn.innerText = `Hint ${h} (-${cost} pts)`;
+                            btn.disabled = (h !== 1);
+                            btn.style.opacity = (h === 1) ? "1" : "0.5";
+                            btn.style.cursor = (h === 1) ? "pointer" : "not-allowed";
+                        }
+                    }
+                    const hintBox = document.getElementById(`hintBox${round}`);
+                    if(hintBox) {
+                        hintBox.innerHTML = '';
+                        hintBox.classList.remove('show');
+                    }
+                }
+                
+                const input = document.getElementById(`answer${round}`);
+                if(input) {
+                    input.value = '';
+                    input.disabled = false;
+                    input.focus();
+                }
+                const msg = document.getElementById(`msg${round}`);
+                if (msg) msg.style.display = 'none';
+
+                this.renderQuestion(round);
+            },
+
+            startTimer: function() {
+                if(this.timerInterval) clearInterval(this.timerInterval);
+                this.timerInterval = setInterval(() => {
+                    this.timeLeft--;
+                    if(this.timeLeft <= 0) {
+                        this.showTimeUp();
+                    } else {
+                        this.updateTimerDisplay();
+                    }
+                }, 1000);
+            },
+
+            updateTimerDisplay: function() {
+                const minutes = Math.floor(this.timeLeft / 60);
+                const seconds = this.timeLeft % 60;
+                const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                document.querySelectorAll('[id^=timer]').forEach(el => el.textContent = timeString);
+            },
+
+            updateScoreDisplay: function(round) {
+                document.querySelectorAll('[id^=score]').forEach(el => el.textContent = this.score);
+                if (round) {
+                    const potentialSpan = document.getElementById(`potential${round}`);
+                    if(potentialSpan) {
+                         const val = this.currentRoundRewards[round];
+                         potentialSpan.textContent = `(${val >= 0 ? '+' : ''}${val})`;
+                         potentialSpan.style.color = val < 0 ? '#ff0066' : '#66e3ff';
+                    }
+                }
+            },
+
+            showFloatingDeduction: function(text, targetId, color = '#ff0066') {
+                const target = document.getElementById(targetId);
+                if (!target) return;
+                const rect = target.getBoundingClientRect();
+                const el = document.createElement('div');
+                el.className = 'score-deduction';
+                el.innerText = text;
+                el.style.color = color;
+                el.style.left = (rect.left + rect.width / 2) + 'px';
+                el.style.top = rect.top + 'px';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1000);
+            },
+
+            showHint: function(round, hintNum) {
+                if (round === 2) return; // No hints for round 2
+
+                const hintBtn = document.getElementById(`hint${round}-${hintNum}`);
+                const hintBox = document.getElementById(`hintBox${round}`);
+                const q = this.currentQuestions[round];
+                if (hintBtn.disabled) return;
+                
+                let deduction;
+                if (round === 1 || round === 3) deduction = 5;
+                else deduction = [0, 10, 15, 20][hintNum];
+
+                this.currentRoundRewards[round] -= deduction;
+                this.hintsUsed++;
+                this.updateScoreDisplay(round);
+                
+                hintBtn.disabled = true;
+                hintBtn.innerText = "Used";
+                const hintP = document.createElement('div');
+                hintP.className = 'hint-text';
+                hintP.innerHTML = `💡 <strong>Hint ${hintNum}:</strong> ${q.hints[hintNum-1]}`;
+                hintBox.appendChild(hintP);
+                hintBox.classList.add('show');
+
+                const nextHintNum = hintNum + 1;
+                if (nextHintNum <= 3) {
+                    const nextBtn = document.getElementById(`hint${round}-${nextHintNum}`);
+                    if (nextBtn) {
+                        nextBtn.disabled = false;
+                        nextBtn.style.opacity = "1";
+                        nextBtn.style.cursor = "pointer";
+                    }
+                }
+            },
+
+            submitAnswer: function(round) {
+                const input = document.getElementById(`answer${round}`);
+                const msg = document.getElementById(`msg${round}`);
+                const userAnswer = input.value.trim(); 
+                const correct = this.currentQuestions[round].answer;
+                
+                let isCorrect = false;
+                if(round === 2) {
+                    // Normalize user input: remove all spaces, convert to single quotes
+                    const normUser = userAnswer.replace(/\s+/g, '').replace(/"/g, "'");
+                    
+                    // Check against array of valid answers
+                    isCorrect = correct.some(ans => {
+                        const normAns = ans.replace(/\s+/g, '').replace(/"/g, "'");
+                        return normUser === normAns;
+                    });
+                } else {
+                    isCorrect = userAnswer.toUpperCase() === correct.toUpperCase();
+                }
+
+                if (isCorrect) {
+                    msg.className = 'message success';
+                    
+                    // Score Update
+                    const reward = this.currentRoundRewards[round];
+                    this.score += reward;
+                    this.updateScoreDisplay(round);
+                    this.showFloatingDeduction('+' + reward, `statBox${round}`, '#00ff00');
+                    audio.success();
+                    input.disabled = true;
+
+                    // Round 1 Special Logic: Need 2 correct answers
+                    if (round === 1) {
+                        this.round1SolvedCount++;
+                        if (this.round1SolvedCount < 2) {
+                            msg.innerHTML = '✅ Layer 1 Decrypted! Initiating Layer 2...';
+                            msg.style.display = 'block';
+                            
+                            setTimeout(() => {
+                                // Reset for next question in same round using internal logic
+                                this.loadNextQuestion(1);
+                                msg.style.display = 'none';
+                                document.getElementById('r1-progress').innerText = "SECURITY LAYER 2/2";
+                            }, 1500);
+                            return;
+                        }
+                    }
+                    
+                    // Round 3 Special Logic: Need 2 correct answers with different models
+                    if (round === 3) {
+                        this.round3SolvedCount++;
+                        if (this.round3SolvedCount < 2) {
+                            msg.innerHTML = '✅ Decryption Phase 1 Complete! Initiating Phase 2...';
+                            msg.style.display = 'block';
+                            
+                            setTimeout(() => {
+                                this.loadNextQuestion(3);
+                                msg.style.display = 'none';
+                                document.getElementById('r3-progress').innerText = "DECRYPTION LAYER 2/2";
+                            }, 1500);
+                            return;
+                        }
+                    }
+
+                    // Advance Round Logic
+                    msg.innerHTML = '✅ Access Granted! Initializing next sequence...';
+                    msg.style.display = 'block';
+
+                    clearInterval(this.timerInterval);
+                    setTimeout(() => {
+                        document.getElementById(`round${round}`).classList.remove('active');
+                        if (round < 3) {
+                            const nextRound = round + 1;
+                            document.getElementById(`round${nextRound}`).classList.add('active');
+                            this.setupRound(nextRound);
+                            this.startTimer();
+                            msg.style.display = 'none';
+                        } else {
+                            this.endGame(true);
+                        }
+                    }, 1500);
+                } else {
+                    audio.error();
+                    msg.className = 'message error';
+                    msg.innerHTML = '❌ Access Denied! Invalid credentials.';
+                    msg.style.display = 'block';
+                    
+                    let penalty = 2;
+                    if(round === 2) penalty = 5;
+                    
+                    this.currentRoundRewards[round] -= penalty;
+                    this.updateScoreDisplay(round);
+                    this.showFloatingDeduction('-' + penalty, `statBox${round}`);
+                    
+                    input.style.transform = 'translateX(10px)';
+                    setTimeout(() => input.style.transform = 'translateX(-10px)', 100);
+                    setTimeout(() => input.style.transform = 'translateX(0)', 200);
+                }
+            },
+            
+            saveToLeaderboard: async function(finalTimeStr, status) {
+                let result = {
+                    type: this.participant.type,
+                    college: this.participant.college,
+                    score: this.score,
+                    timeLeft: this.timeLeft,
+                    timeStr: finalTimeStr,
+                    status: status || 'UNKNOWN',
+                    timestamp: new Date().getTime()
+                };
+
+                if (this.participant.type === 'solo') {
+                    result.name = this.participant.name;
+                    result.roll = this.participant.roll;
+                } else {
+                    result.teamName = this.participant.teamName;
+                    result.members = this.participant.members; 
+                }
+                
+                if (isFirebaseActive) {
+                    try {
+                        await addDoc(collection(db, 'artifacts', 'escape-lab', 'public', 'data', 'scores'), result);
+                    } catch(e) {
+                        console.error("Error saving score:", e);
+                    }
+                } else {
+                    let leaderboard = JSON.parse(localStorage.getItem('escapeLab_leaderboard') || '[]');
+                    leaderboard.push(result);
+                    localStorage.setItem('escapeLab_leaderboard', JSON.stringify(leaderboard));
+                }
+            },
+            
+            showTimeUp: function() {
+                clearInterval(this.timerInterval);
+                document.getElementById('timeUpModal').classList.add('active');
+            },
+
+            endGame: function(won, statusMsg = null) {
+                proctor.disable(won); 
+                clearInterval(this.timerInterval);
+                document.getElementById('timeUpModal').classList.remove('active'); 
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+
+                if (won) {
+                    audio.win();
+                    const door = document.getElementById('escape-door');
+                    door.style.display = 'block';
+                    void door.offsetWidth;
+                    door.classList.add('open');
+                    const compScreen = document.getElementById('completionScreen');
+                    compScreen.classList.add('active');
+                    setTimeout(() => {
+                        door.style.display = 'none';
+                        door.classList.remove('open');
+                    }, 3000);
+                } else {
+                    document.getElementById('completionScreen').classList.add('active');
+                }
+                
+                const finalTimeStr = document.getElementById('timer1').textContent;
+                const detailsDiv = document.getElementById('completionDetails');
+                let detailsHTML = '';
+                if(this.participant.type === 'solo') {
+                    detailsHTML += `<div><strong>Name:</strong> ${this.participant.name}</div>`;
+                    detailsHTML += `<div><strong>Roll No:</strong> ${this.participant.roll}</div>`;
+                } else {
+                    detailsHTML += `<div><strong>Team:</strong> ${this.participant.teamName}</div>`;
+                }
+                detailsHTML += `<div><strong>College:</strong> ${this.participant.college}</div>`;
+                detailsDiv.innerHTML = detailsHTML;
+
+                let status = won ? "ESCAPED" : "FAILED";
+                if (statusMsg) status = "DISQUALIFIED";
+
+                if (won) {
+                    document.getElementById('finalScore').textContent = this.score;
+                    document.getElementById('finalTime').textContent = finalTimeStr;
+                    document.getElementById('totalHints').textContent = this.hintsUsed;
+                    document.getElementById('finalStatus').innerHTML = "ESCAPED";
+                    document.getElementById('finalStatus').style.color = "#00ff00";
+                } else {
+                    document.querySelector('.completion-screen h2').textContent = statusMsg || "SYSTEM LOCKDOWN";
+                    document.querySelector('.completion-screen .challenge-text').textContent = statusMsg ? "Violation of protocols." : "Time expired. The lab has been sealed.";
+                    document.getElementById('finalScore').textContent = this.score;
+                    document.getElementById('finalTime').textContent = "00:00";
+                    document.getElementById('finalStatus').innerHTML = statusMsg ? "DISQUALIFIED" : "FAILED";
+                    document.getElementById('finalStatus').style.color = "#ff0066";
+                }
+                this.saveToLeaderboard(status === "FAILED" ? "00:00" : finalTimeStr, status);
+            },
+
+            reset: function() {
+                clearInterval(this.timerInterval);
+                this.score = 0;
+                this.timeLeft = 20 * 60; 
+                this.hintsUsed = 0;
+                this.round1SolvedCount = 0;
+                this.round3SolvedCount = 0;
+                this.round3PrevModel = null;
+                this.participant = {};
+                proctor.disable(false);
+                this.init();
+                
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById('welcomeScreen').classList.add('active');
+                document.querySelectorAll('input').forEach(i => i.value = '');
+                document.getElementById('regMessage').style.display = 'none';
+                
+                [1, 2, 3].forEach(round => {
+                    const input = document.getElementById(`answer${round}`);
+                    if(input) {
+                        input.value = '';
+                        input.disabled = false;
+                        input.style.transform = 'none';
+                    }
+                    const msg = document.getElementById(`msg${round}`);
+                    if(msg) msg.style.display = 'none';
+                    const hintBox = document.getElementById(`hintBox${round}`);
+                    if(hintBox) { hintBox.innerHTML = ''; hintBox.classList.remove('show'); }
+                });
+                
+                document.getElementById('round2-selector').style.display = 'block';
+                document.getElementById('round2-content').style.display = 'none';
+                document.querySelector('#round1 .input-section:not(#mcqOptions1)').style.display = 'block';
+                this.updateScoreDisplay();
+                this.updateTimerDisplay();
+            }
+        };
+
+        const proctor = {
+            warnings: 0,
+            maxWarnings: 1, 
+            active: false,
+            lastTrigger: 0,
+
+            enable: function() {
+                this.active = true;
+                this.warnings = 0;
+                document.addEventListener('visibilitychange', this.handleVisibilityChange);
+                window.addEventListener('blur', this.handleBlur);
+                document.addEventListener('contextmenu', this.preventContextMenu);
+                document.addEventListener('keydown', this.preventKeys);
+                document.addEventListener('fullscreenchange', this.handleFullscreenChange);
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().catch(err => console.log(err));
+                }
+            },
+
+            disable: function(stayFullscreen = false) {
+                this.active = false;
+                document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+                window.removeEventListener('blur', this.handleBlur);
+                document.removeEventListener('contextmenu', this.preventContextMenu);
+                document.removeEventListener('keydown', this.preventKeys);
+                document.removeEventListener('fullscreenchange', this.handleFullscreenChange);
+                if (!stayFullscreen && document.exitFullscreen && document.fullscreenElement) {
+                    document.exitFullscreen().catch(err => console.log(err));
+                }
+            },
+
+            handleVisibilityChange: function() {
+                if (document.hidden && proctor.active) proctor.triggerWarning("Tab switch detected!");
+            },
+
+            handleBlur: function() {
+                if (proctor.active) proctor.triggerWarning("Window focus lost!");
+            },
+
+            handleFullscreenChange: function() {
+                if (proctor.active && !document.fullscreenElement) proctor.triggerWarning("Exited Fullscreen Mode!");
+            },
+
+            preventContextMenu: function(e) { e.preventDefault(); return false; },
+
+            preventKeys: function(e) {
+                if (e.key === 'Escape') proctor.triggerWarning("Escape key detected!");
+                if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) || (e.ctrlKey && e.key === 'u')) {
+                    e.preventDefault(); return false;
+                }
+            },
+
+            triggerWarning: function(reason) {
+                if (Date.now() - this.lastTrigger < 500) return;
+                this.lastTrigger = Date.now();
+
+                const flash = document.getElementById('malpracticeFlash');
+                flash.classList.add('active');
+                setTimeout(() => flash.classList.remove('active'), 500);
+                audio.alarm();
+
+                this.warnings++;
+                if (this.warnings > this.maxWarnings) {
+                    game.endGame(false, "DISQUALIFIED: Malpractice Detected");
+                } else {
+                    const modal = document.getElementById('proctorWarningModal');
+                    const msg = document.getElementById('proctorWarningText');
+                    const count = document.getElementById('warningCount');
+                    msg.textContent = `${reason} Please return to the exam immediately.`;
+                    count.textContent = `${this.warnings}/${this.maxWarnings}`;
+                    modal.classList.add('active');
+                }
+            },
+            
+            resume: function() {
+                document.getElementById('proctorWarningModal').classList.remove('active');
+                if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                     document.documentElement.requestFullscreen().catch(() => {});
+                }
+            }
+        };
+
+        const admin = {
+            open: function() {
+                document.getElementById('adminModal').classList.add('active');
+                document.getElementById('adminPassword').focus();
+            },
+            close: function() {
+                document.getElementById('adminModal').classList.remove('active');
+                document.getElementById('adminPassword').value = '';
+            },
+            login: async function() {
+                const pwd = document.getElementById('adminPassword').value;
+                if(pwd === "admin123") { 
+                    this.close();
+                    await this.showLeaderboard();
+                } else {
+                    audio.error();
+                    alert("ACCESS DENIED");
+                }
+            },
+            showLeaderboard: async function() {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById('leaderboardScreen').classList.add('active');
+                const tbody = document.getElementById('leaderboardBody');
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Fetching global data...</td></tr>';
+                
+                let leaderboard = [];
+                if (isFirebaseActive) {
+                    try {
+                        const snapshot = await getDocs(collection(db, 'artifacts', 'escape-lab', 'public', 'data', 'scores'));
+                        snapshot.forEach(doc => leaderboard.push(doc.data()));
+                    } catch(e) {
+                        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Error fetching cloud data.</td></tr>';
+                        return;
+                    }
+                } else {
+                    leaderboard = JSON.parse(localStorage.getItem('escapeLab_leaderboard') || '[]');
+                }
+                
+                leaderboard.sort((a, b) => {
+                    if (b.score !== a.score) return b.score - a.score;
+                    return b.timeLeft - a.timeLeft;
+                });
+                
+                if (leaderboard.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No records found.</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = '';
+                leaderboard.forEach((entry, index) => {
+                    const tr = document.createElement('tr');
+                    let rankClass = '';
+                    if (index === 0) rankClass = 'rank-1';
+                    else if (index === 1) rankClass = 'rank-2';
+                    else if (index === 2) rankClass = 'rank-3';
+                    if (entry.status === 'DISQUALIFIED') tr.classList.add('rank-disqualified');
+                    
+                    let colName, colId;
+                    if(entry.type === 'solo') {
+                        colName = entry.name || 'Unknown';
+                        colId = entry.roll || '-';
+                    } else {
+                        colName = entry.teamName || 'Team';
+                        const memNames = entry.members ? entry.members.map(m => m.name).join(', ') : '';
+                        colName += `<br><span style="font-size:0.8em; color:#aaa;">${memNames}</span>`;
+                        const leader = entry.members && entry.members[0] ? entry.members[0] : {roll: '-'};
+                        colId = `Leader: ${leader.roll}`;
+                    }
+
+                    tr.innerHTML = `
+                        <td class="${rankClass}">#${index + 1}</td>
+                        <td class="${rankClass}">${colName}</td>
+                        <td>${colId}</td>
+                        <td>${entry.college}</td>
+                        <td style="color: #00d9ff; font-weight: bold;">${entry.score}</td>
+                        <td style="color: #ff0066;">${entry.timeStr}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        };
+
+        window.game = game;
+        window.admin = admin;
+        window.proctor = proctor;
+        
+        window.onload = function() {
+            game.init();
+            [1, 2, 3].forEach(round => {
+                const inp = document.getElementById(`answer${round}`);
+                if(inp) {
+                    inp.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') game.submitAnswer(round);
+                    });
+                }
+            });
+            document.getElementById('adminPassword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') admin.login();
+            });
+            const regInputs = document.querySelectorAll('#studentDetailsScreen input');
+            regInputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') game.submitDetails();
+                });
+            });
+        };
+    </script>
+</body>
+</html>
